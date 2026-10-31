@@ -32,6 +32,19 @@ the host's own command list and framebuffer, so the overlay goes wherever the ho
   calls the host's `compileShader` with the HLSL of its two shaders (or the host answers
   from a precompiled cache; `rui/imgui_impl_plume_shaders.h` has the sources).
 
+Tested with these versions: pin them in a new project, and move on from them on purpose.
+
+| Dependency | Version | Checked |
+|---|---|---|
+| Dear ImGui | tag `v1.92.9b` | the self-test; drawn in a host on D3D12 and Vulkan |
+| SDL3 | tag `release-3.4.16` | the self-test; in a host |
+| plume | `renderbag/plume` at `d72379344dacd3dbf9f810f92ddc87e6de1845b1` | the self-test against it as it is (builds, all pass; no GPU there, so nothing drawn); drawn in a host whose plume has patches on top |
+
+Of those host patches, one touches what the framework uses: on Vulkan, upload buffers that
+are also vertex or index buffers go in system memory (`VMA_MEMORY_USAGE_AUTO_PREFER_HOST`,
+as D3D12's upload heap). Without it, plume puts the overlay's per-frame vertex and index
+buffers in device-local, host-visible memory: they work, but the CPU writes them more slowly.
+
 ## Bringing it in
 
 Put the framework inside your repository so a checkout (or a `git bundle`) is complete
